@@ -1,0 +1,4 @@
+data/
+dist/
+vendor/
+__pycache__/
