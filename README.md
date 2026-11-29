@@ -17,6 +17,7 @@ Static page; `data.js` is generated. Inputs go in `data/` (git-ignored).
     node tools/borders.js vendor data/borders.geojson   # vendor: world-atlas, topojson-client
     python3 -I tools/scrape.py data/wb data/*.csv        # Internet Archive report pages
     python3 -I tools/parse.py data/wb data/extra.json   # sources, nationality, age
+    python3 -I tools/archive_links.py data/extra.json data/src_caps.json
     python3 -I tools/build.py                           # -> data.js
 
 `tools/artifact.py` inlines everything into one file for a Claude

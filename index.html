@@ -238,7 +238,7 @@ a{color:var(--c-labor)}
   </ul>
   <h3>Sources</h3>
   <ul>
-    <li>Reports: Domestic Help Abuse crowdmap (Jomo Tariku), export of 2 June 2014. News source links, worker nationality and age come from the crowdmap's report pages as archived by the Internet Archive in 2021; the CSV export left them out. Some source links point to a news roundup page rather than a single story, and many no longer work; each has an archived copy beside it.</li>
+    <li>Reports: Domestic Help Abuse crowdmap (Jomo Tariku), export of 2 June 2014. News source links, worker nationality and age come from the crowdmap's report pages as archived by the Internet Archive in 2021; the CSV export left them out. Some source links point to a news roundup page rather than a single story, and many no longer work. Where the Internet Archive saved the article, an archived link sits beside it.</li>
     <li>Borders: Natural Earth 1:50m, via world-atlas.</li>
   </ul>
   <p><button id="closeAbout">Close</button></p>
@@ -329,9 +329,12 @@ function evHtml(r, full){
 function host(u){ return u.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]; }
 // Many 2010-14 news links are dead; each gets a Wayback copy beside it.
 function srcHtml(r){
-  var h = r.src.map(function(u){
-    return '<li><a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(host(u)) + '</a>'
-      + ' <a class="ar" href="https://web.archive.org/web/2016/' + esc(u) + '" target="_blank" rel="noopener">archived</a></li>';
+  // Each source: [url, capture]. "archived" only where the Internet Archive
+  // holds a capture; a nearest-date link 404s for unarchived articles.
+  var h = r.src.map(function(s){
+    return '<li><a href="' + esc(s[0]) + '" target="_blank" rel="noopener">' + esc(host(s[0])) + '</a>'
+      + (s[1] ? ' <a class="ar" href="https://web.archive.org/web/' + esc(s[1]) + '" target="_blank" rel="noopener">archived</a>' : '')
+      + '</li>';
   }).join('');
   // r.cap = "<timestamp>/<url>": the exact capture checked at build time.
   // Nearest-date links can land on a 404 or error capture.

@@ -8,6 +8,8 @@ Inputs (git-ignored, in data/):
   extra.json        source links, nationality, age, capture used, from
                     tools/scrape.py + tools/parse.py (Internet Archive copies
                     of the crowdmap's report pages)
+  src_caps.json     Internet Archive capture per news link, from
+                    tools/archive_links.py
 
 Usage: python3 -I tools/build.py
 """
@@ -60,7 +62,7 @@ def country(borders, lat, lon):
                for f in borders['features'] for r in rings(f['geometry']) for x, y in r)[1]
 
 
-def report(r, borders, extra):
+def report(r, borders, extra, caps):
     d = r['INCIDENT DATE']  # dd/mm/yyyy HH:MM
     cats = [html.unescape(c.strip()) for c in r['CATEGORY'].split(',') if c.strip()]
     unknown = [c for c in cats if c not in GROUP_OF]
@@ -75,7 +77,7 @@ def report(r, borders, extra):
         'cats': cats, 'g': sorted({GROUP_OF[c] for c in cats}, key=ORDER.index),
         'lat': round(lat, 5), 'lon': round(lon, 5),
         'c': country(borders, lat, lon), 'v': r['VERIFIED'] == 'YES',
-        'src': x.get('src', []), 'nat': x.get('nat', ''), 'age': x.get('age', ''),
+        'src': [[u, caps.get(u, '')] for u in x.get('src', [])], 'nat': x.get('nat', ''), 'age': x.get('age', ''),
         'cap': x.get('cap', ''),
     }
 
@@ -84,8 +86,10 @@ def main():
     borders = json.load(open(os.path.join(DATA, 'borders.geojson')))
     xp = os.path.join(DATA, 'extra.json')
     extra = json.load(open(xp)) if os.path.exists(xp) else {}
+    cp = os.path.join(DATA, 'src_caps.json')
+    caps = json.load(open(cp)) if os.path.exists(cp) else {}
 
-    rows = [report(r, borders, extra) for r in csv.DictReader(open(CSV, encoding='utf-8', errors='replace'))
+    rows = [report(r, borders, extra, caps) for r in csv.DictReader(open(CSV, encoding='utf-8', errors='replace'))
             if r['LATITUDE']]
     rows.sort(key=lambda x: (x['y'], x['m'], x['d'], x['id']))
 
