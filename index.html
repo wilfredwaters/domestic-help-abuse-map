@@ -251,6 +251,7 @@ a{color:var(--c-labor)}
 </div></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="locate.js"></script>
 <script src="data.js"></script>
 <script>
 (function(){
@@ -294,6 +295,8 @@ function mLabel(i){ var a = i + M0; return MONTHS[a % 12] + ' ' + Math.floor(a /
 // --- Map -----------------------------------------------------------
 var map = L.map('map', {preferCanvas:true, minZoom:3, maxZoom:13, zoomSnap:0.25, worldCopyJump:false});
 map.attributionControl.setPrefix(false).addAttribution('Reports: Domestic Help Abuse crowdmap &middot; Borders: Natural Earth');
+// The one-file artifact build leaves locate.js out.
+if(window.locateMe){ locateMe(map, {zoom:function(){ return 9; }, area:VIEWS.all, place:'the Gulf and Lebanon'}); }
 var landLayer = L.geoJSON(BORDERS, {interactive:false, style:landStyle}).addTo(map);
 function landStyle(){ return {color:css('--border'), weight:0.8, fillColor:css('--land'), fillOpacity:1}; }
 
