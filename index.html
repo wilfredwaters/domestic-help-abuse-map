@@ -151,7 +151,7 @@ a{color:var(--c-labor)}
 <div id="app">
   <div id="mapwrap">
     <div id="map" role="application" aria-label="Map of reports"></div>
-    <button id="grip" type="button" aria-label="Drag to resize the map; arrow keys also work"></button>
+    <button id="grip" type="button" aria-label="Drag or tap to resize the map; arrow keys also work"></button>
   </div>
 
   <div id="time">
@@ -591,7 +591,7 @@ map.getContainer().addEventListener('click', function(e){
 });
 
 // --- Map height on phones (drag the grip) ------------------------------------
-var grip = $('grip'), root = document.documentElement;
+var grip = $('grip'), root = document.documentElement, TAP_PX = 6;   // moves under TAP_PX = a tap
 function setMapH(px, save){
   px = Math.round(Math.max(140, Math.min(window.innerHeight * 0.85, px)));
   root.style.setProperty('--mapH', px + 'px');
@@ -601,16 +601,31 @@ function setMapH(px, save){
 try { var savedH = +localStorage.getItem('mapH'); if(savedH){ setMapH(savedH, false); } } catch(e){}
 var gStart = null, gRaf = 0;
 grip.addEventListener('pointerdown', function(e){
-  gStart = {y:e.clientY, h:$('map').offsetHeight};
+  gStart = {y:e.clientY, h:$('map').offsetHeight, moved:false};
   grip.setPointerCapture(e.pointerId); grip.classList.add('drag'); e.preventDefault();
 });
 grip.addEventListener('pointermove', function(e){
   if(!gStart){ return; }
+  if(Math.abs(e.clientY - gStart.y) > TAP_PX){ gStart.moved = true; }
+  if(!gStart.moved){ return; }
   var h = gStart.h + e.clientY - gStart.y;
   cancelAnimationFrame(gRaf);
   gRaf = requestAnimationFrame(function(){ setMapH(h, false); });
 });
-function gEnd(){ if(!gStart){ return; } gStart = null; grip.classList.remove('drag'); setMapH($('map').offsetHeight, true); }
+// A drag leaves the map where it was dropped; a tap steps to the next of
+// 25%, 50% and 85% of the screen (as in the other GIS for Equity apps).
+var SNAPS = [0.25, 0.5, 0.85];
+function nextSnap(){
+  var share = $('map').offsetHeight / window.innerHeight;
+  var i = SNAPS.findIndex(function(s){ return s > share + 0.02; });
+  return SNAPS[i < 0 ? 0 : i];
+}
+function gEnd(){
+  if(!gStart){ return; }
+  var tap = !gStart.moved;
+  gStart = null; grip.classList.remove('drag');
+  setMapH(tap ? window.innerHeight * nextSnap() : $('map').offsetHeight, true);
+}
 grip.addEventListener('pointerup', gEnd);
 grip.addEventListener('pointercancel', gEnd);
 grip.addEventListener('keydown', function(e){
