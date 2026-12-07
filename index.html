@@ -72,6 +72,12 @@ button:hover,select:hover{border-color:var(--muted)}
 :focus-visible{outline:2px solid var(--c-labor);outline-offset:2px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 
+/* Layer list: a checkbox per layer; its categories fold away while it is off. */
+.lay label{display:flex;gap:7px;align-items:center;min-height:26px;font-size:13px;cursor:pointer}
+.lay input{flex:none;width:16px;height:16px;margin:0}
+.lay .cats{margin:0 0 4px 23px}
+.lay label:has(input:not(:checked))+.cats{display:none}
+@media (max-width:700px){.lay label{min-height:36px}}
 /* Legend = filter switches. */
 #legend{display:grid;grid-template-columns:1fr;gap:4px}
 #legend button{display:grid;grid-template-columns:14px 1fr auto;gap:8px;align-items:center;text-align:left;border-color:transparent;background:transparent;padding:4px 6px}
@@ -192,8 +198,9 @@ a{color:var(--c-labor)}
     </header>
 
     <section>
-      <h2>Type of abuse <span style="text-transform:none;letter-spacing:0">(click to show or hide)</span></h2>
-      <div id="legend"></div>
+      <h2>Layers <span style="text-transform:none;letter-spacing:0">(click a type to show or hide it)</span></h2>
+      <div class="lay"><label><input type="checkbox" id="allOn" checked><span>Reports, by type of abuse</span></label>
+      <div id="legend" class="cats"></div></div>
     </section>
 
     <section>
@@ -370,7 +377,7 @@ var items = DHA.map(function(r){
 var on = {}; GROUPS.forEach(function(g){ on[g.k] = g.k !== 'news'; });
 var mode = 'cum', cur = 0, timer = null;
 
-function shown(it){ return it.r.g.some(function(g){ return on[g]; }); }
+function shown(it){ return $('allOn').checked && it.r.g.some(function(g){ return on[g]; }); }
 function stateAt(it, i){
   if(!shown(it) || it.i > i){ return ''; }
   if(i - it.i < BRIGHT){ return 'new'; }
@@ -431,6 +438,7 @@ function drawLegend(){
       + '<span class="ex">' + esc(g.ex) + '</span></button>';
   }).join('');
 }
+$('allOn').onchange = function(){ drawChart(); setMonth(cur); };
 $('legend').addEventListener('click', function(e){
   var b = e.target.closest('button'); if(!b){ return; }
   on[b.dataset.k] = !on[b.dataset.k];
@@ -562,7 +570,7 @@ $('hits').addEventListener('click', function(e){
   var b = e.target.closest('button[data-n]'); if(!b){ return; }
   var it = items[+b.dataset.n];
   stop();
-  if(!shown(it)){ it.r.g.forEach(function(g){ on[g] = true; }); drawLegend(); drawChart(); }
+  if(!shown(it)){ $('allOn').checked = true; it.r.g.forEach(function(g){ on[g] = true; }); drawLegend(); drawChart(); }
   if(cur < it.i){ setMonth(it.i, false); } else { setMonth(cur); }
   if(!it.state){ setMonth(it.i, false); }
   map.flyTo(it.ll, Math.max(map.getZoom(), 9), {duration:0.8});
@@ -578,7 +586,7 @@ function openReport(id){
   var it = null; items.forEach(function(x){ if(x.r.id === id){ it = x; } });
   if(!it){ return false; }
   stop();
-  if(!shown(it)){ it.r.g.forEach(function(g){ on[g] = true; }); drawLegend(); drawChart(); }
+  if(!shown(it)){ $('allOn').checked = true; it.r.g.forEach(function(g){ on[g] = true; }); drawLegend(); drawChart(); }
   setMonth(it.i, false);
   // Centre above the dot so the popup, which opens upward, fits the map.
   var z = Math.max(map.getZoom(), 9), h = map.getSize().y;
