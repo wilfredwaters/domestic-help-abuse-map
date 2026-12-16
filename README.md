@@ -2,9 +2,11 @@
 
 Animated map of 412 reported cases of abuse of migrant domestic workers
 in the Gulf and Lebanon, 1999–2014, from the Domestic Help Abuse
-crowdmap compiled by Jomo Tariku (export of 2 June 2014). Hover a report
-for details; click for the full text, news sources and a shareable link
-(`#r<report number>`).
+crowdmap compiled by Jomo Tariku (export of 2 June 2014). Point at a report
+for details in the side panel; click to keep it, with its news sources, a
+shareable link (`#r<report number>`) and every other report from the same
+place. "Take the tour" walks through each control (`tour.js`, shared by
+every GIS for Equity app; steps in `tour-steps.js`).
 
 Live: https://wilfredwaters.github.io/domestic-help-abuse-map/
 
