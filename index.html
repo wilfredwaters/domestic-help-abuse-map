@@ -160,8 +160,12 @@ button:hover,select:hover{border-color:var(--muted)}
 #about p,#about li{max-width:65ch}
 a{color:var(--c-labor)}
 @media (prefers-reduced-motion:reduce){.bars .bf,.bars .pp{transition:none}}
-#langBtn{float:right;margin:2px 0 0 8px;padding:2px 8px;font-size:12px}
-html[dir=rtl] #langBtn{float:left;margin:2px 8px 0 0}
+#langBtn{float:right;width:max-content;justify-self:end;margin:0 0 6px 10px;padding:6px 14px 6px 11px;min-height:36px;font:700 15px/1.2 -apple-system,'Segoe UI',Arial,sans-serif;color:#fff;background:#1a73e8;border:2px solid #fff;border-radius:999px;box-shadow:0 0 0 3px rgba(26,115,232,.45),0 2px 8px rgba(0,0,0,.4);cursor:pointer;opacity:1}
+#langBtn::before{content:'\1F310\00A0'}
+#langBtn:hover{background:#1557b0}
+html[dir=rtl] #langBtn{float:left;margin:0 10px 6px 0}
+html[dir=rtl] input[type=range]{direction:ltr}   /* time runs left to right, like the chart */
+@media (min-width:701px){html[dir=rtl] #side{border-left:0;border-right:1px solid var(--line)}}
 html[dir=rtl] #map{direction:ltr}
 </style>
 
@@ -589,9 +593,11 @@ svg.addEventListener('pointerup', function(){ dragging = false; });
 // The one-file artifact build leaves dock.js out.
 var speed = window.dock ? dock.speed($('play')) : function(){ return 1; };
 if(window.dock){
-  dock.edge({side:'right', at:'var(--sideAt)', bottom:'0px', size:function(){ return $('side').offsetWidth; },
+  // The grid puts the panel on the left on Arabic pages; its edge and tab go with it.
+  var sideAt = document.documentElement.dir === 'rtl' ? 'left' : 'right';
+  dock.edge({side:sideAt, at:'var(--sideAt)', bottom:'0px', size:function(){ return $('side').offsetWidth; },
     set:function(px){ document.documentElement.style.setProperty('--sideW', px + 'px'); }});
-  dock.tab({side:'right', at:'var(--sideAt)', bottom:'0px', off:'no-right'});
+  dock.tab({side:sideAt, at:'var(--sideAt)', bottom:'0px', off:'no-right'});
 }
 // Quiet months, with nothing new to see, go by twice as fast.
 function wait(){ return (items.some(function(it){ return it.i === cur && shown(it); }) ? PLAY_MS : PLAY_MS / 2) / speed(); }
