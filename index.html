@@ -160,6 +160,9 @@ button:hover,select:hover{border-color:var(--muted)}
 #about p,#about li{max-width:65ch}
 a{color:var(--c-labor)}
 @media (prefers-reduced-motion:reduce){.bars .bf,.bars .pp{transition:none}}
+#langBtn{float:right;margin:2px 0 0 8px;padding:2px 8px;font-size:12px}
+html[dir=rtl] #langBtn{float:left;margin:2px 8px 0 0}
+html[dir=rtl] #map{direction:ltr}
 </style>
 
 <div id="app">
@@ -189,7 +192,7 @@ a{color:var(--c-labor)}
       <div id="detIn"><p class="note">Point at a dot for its report. Click to keep it here, with every other report from the same place.</p></div>
     </section>
     <header>
-      <a class="esj" href="https://wilfredwaters.github.io/gis-for-equity/" style="display:inline-block;margin:0 0 4px;font:600 12px/1.4 -apple-system,'Segoe UI',Arial,sans-serif;color:inherit;opacity:.8">&larr; Other ESJ Apps</a>
+      <a class="esj" href="https://wilfredwaters.github.io/gis-for-equity/" style="display:inline-block;margin:0 0 4px;font:600 12px/1.4 -apple-system,'Segoe UI',Arial,sans-serif;color:inherit;opacity:.8">&larr; Other ESJ Apps</a> <button id="langBtn" type="button" data-no-l lang="ar">العربية</button>
       <h1>Domestic Help Abuse Map</h1>
       <p class="sub">412 reports of abuse of migrant domestic workers in the Middle East, 1999&ndash;2014, from the Domestic Help Abuse crowdmap compiled by Jomo Tariku.</p>
       <p class="cw">Content warning: reports describe murder, suicide, rape and torture.</p>
@@ -268,6 +271,8 @@ a{color:var(--c-labor)}
 </div></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="i18n-ar.js"></script>
+<script src="i18n.js" data-key="domestic-help-abuse-lang" data-lang="ar"></script>
 <script src="locate.js"></script>
 <script src="dock.js"></script>
 <script src="data.js"></script>
@@ -310,7 +315,7 @@ function col(g){ return css('--c-' + g); }
 var first = DHA[0], last = DHA[DHA.length - 1];
 var M0 = first.y * 12 + first.m - 1, M1 = last.y * 12 + last.m - 1, NM = M1 - M0 + 1;
 function mi(r){ return r.y * 12 + r.m - 1 - M0; }
-function mLabel(i){ var a = i + M0; return MONTHS[a % 12] + ' ' + Math.floor(a / 12); }
+function mLabel(i){ var a = i + M0; return tr(MONTHS[a % 12] + ' ' + Math.floor(a / 12)); }
 
 // --- Map -----------------------------------------------------------
 var map = L.map('map', {preferCanvas:true, minZoom:3, maxZoom:13, zoomSnap:0.25, worldCopyJump:false});
@@ -325,7 +330,7 @@ var CITIES = [['Kuwait City',29.37,47.98],['Riyadh',24.71,46.68],['Jeddah',21.49
   ['Mecca',21.39,39.86],['Dammam',26.43,50.1],['Damascus',33.51,36.29],['Cairo',30.04,31.24],['Sharjah',25.35,55.42],['Jahra',29.34,47.66]];
 var cityLayer = L.layerGroup(CITIES.map(function(c){
   return L.marker([c[1], c[2]], {interactive:false, keyboard:false,
-    icon:L.divIcon({className:'cl', html:esc(c[0]), iconSize:null, iconAnchor:[-6, 6]})});
+    icon:L.divIcon({className:'cl', html:esc(tr(c[0])), iconSize:null, iconAnchor:[-6, 6]})});
 }));
 function cityZoom(){ if(map.getZoom() >= 5.5){ cityLayer.addTo(map); } else { cityLayer.remove(); } }
 map.on('zoomend', cityZoom);
@@ -337,19 +342,19 @@ var pulseR = L.svg({pane:'pulse'});
 var dotGroup = L.layerGroup().addTo(map);
 
 // --- Report markup ---------------------------------------------------
-function dateStr(r){ return r.d + ' ' + MONTHS[r.m - 1] + ' ' + r.y; }
+function dateStr(r){ return tr(r.d + ' ' + MONTHS[r.m - 1] + ' ' + r.y); }
 function chips(r){
-  return r.cats.map(function(c){ return '<span class="chip" style="background:' + col(GROUP_OF[c]) + '">' + esc(c) + '</span>'; }).join('');
+  return r.cats.map(function(c){ return '<span class="chip" style="background:' + col(GROUP_OF[c]) + '">' + esc(tr(c)) + '</span>'; }).join('');
 }
 function evHtml(r, full){
-  var ds = r.desc;
+  var ds = tr(r.desc);
   if(!full && ds.length > 420){ ds = ds.slice(0, 420).replace(/\s+\S*$/, '') + ' …'; }
-  return '<div class="ev"><h3>' + esc(r.t) + '</h3>'
-    + '<div class="meta">' + esc(dateStr(r)) + ' &middot; ' + esc(r.loc) + (r.loc.indexOf(r.c) < 0 ? ' (' + esc(r.c) + ')' : '') + '</div>'
-    + (r.nat || r.age ? '<div class="meta">Worker' + (r.nat ? ' from ' + esc(r.nat) : '') + (r.age ? ', age ' + esc(r.age) : '') + '</div>' : '')
+  return '<div class="ev"><h3>' + esc(tr(r.t)) + '</h3>'
+    + '<div class="meta">' + esc(dateStr(r)) + ' &middot; ' + esc(tr(r.loc)) + (r.loc.indexOf(r.c) < 0 ? ' (' + esc(tr(r.c)) + ')' : '') + '</div>'
+    + (r.nat || r.age ? '<div class="meta">' + esc(r.nat && r.age ? tr('Worker from {n}, age {a}', {n:tr(r.nat), a:r.age}) : r.nat ? tr('Worker from {n}', {n:tr(r.nat)}) : tr('Worker, age {a}', {a:r.age})) + '</div>' : '')
     + '<div class="chips">' + chips(r) + '</div>'
     + '<div class="ds">' + esc(ds) + '</div>'
-    + (full ? srcHtml(r) + '<div class="hint share">Report #' + r.id + (r.v ? '' : ' &middot; not verified on the crowdmap')
+    + (full ? srcHtml(r) + '<div class="hint share">' + tr('Report #{n}', {n:r.id}) + (r.v ? '' : ' &middot; ' + tr('not verified on the crowdmap'))
               + ' <button type="button" class="cp" data-id="' + r.id + '">Copy link to this report</button>'
               + '<input class="cpv" readonly hidden value="' + esc(SHARE_BASE + '#r' + r.id) + '" aria-label="Link to this report"></div>'
             : '<div class="hint">' + (r.src.length ? 'Click for the full report and news source' : 'Click to read the full report') + '</div>')
@@ -400,8 +405,8 @@ function showDet(it){
   if(!it){ $('detIn').innerHTML = DET_HINT; map.removeLayer(ring); return; }
   var also = samePlace(it);
   $('detIn').innerHTML = evHtml(it.r, true)
-    + (also.length ? '<p class="note" style="margin:10px 0 0"><b>Also reported here, up to ' + esc(mLabel(cur)) + ' (' + also.length + ')</b></p><ul class="also">'
-      + also.map(function(x){ return '<li><button type="button" data-n="' + items.indexOf(x) + '"><span class="meta">' + esc(dateStr(x.r)) + '</span> ' + esc(x.r.t) + '</button></li>'; }).join('') + '</ul>' : '')
+    + (also.length ? '<p class="note" style="margin:10px 0 0"><b>' + tr('Also reported here, up to {a} ({n})', {a:esc(mLabel(cur)), n:also.length}) + '</b></p><ul class="also">'
+      + also.map(function(x){ return '<li><button type="button" data-n="' + items.indexOf(x) + '"><span class="meta">' + esc(dateStr(x.r)) + '</span> ' + esc(tr(x.r.t)) + '</button></li>'; }).join('') + '</ul>' : '')
     + '<p class="note" style="margin-top:8px">' + (pinned ? 'Kept. Click the dot again, or the open map, to let go.' : 'Click to keep this here.') + '</p>';
   ring.setLatLng(it.ll).addTo(map);
 }
@@ -467,7 +472,7 @@ function pulse(it){
 function counts(){
   var n = 0, m = 0;
   items.forEach(function(it){ if(shown(it) && it.i <= cur){ n++; if(it.i === cur){ m++; } } });
-  $('count').textContent = n + ' reports by ' + mLabel(cur) + (m ? ' · ' + m + ' this month' : '');
+  $('count').textContent = tr('{n} reports by {a}', {n:n, a:mLabel(cur)}) + (m ? ' · ' + tr('{m} this month', {m:m}) : '');
 }
 
 // --- Legend ------------------------------------------------------------
@@ -490,6 +495,7 @@ $('legend').addEventListener('click', function(e){
 
 // --- Side charts --------------------------------------------------------
 function barRow(label, pct, val, color, tick, tag){
+  label = tr(label);
   return '<span class="lb" title="' + esc(label) + '">' + esc(label) + (tag || '') + '</span>'
     + '<span class="tr"><span class="bf" style="width:' + Math.min(100, pct).toFixed(1) + '%;background:' + color + '"></span>'
     + (tick != null ? '<span class="pp" style="left:calc(' + Math.min(100, tick).toFixed(1) + '% - 1px)"></span>' : '') + '</span>'
@@ -525,7 +531,7 @@ function sideCharts(){
   var mn = tn.length ? nt[tn[0]] : 1;
   $('nats').innerHTML = tn.length ? tn.map(function(x){ return barRow(x, nt[x] / mn * 100, nt[x], css('--muted')); }).join('')
     : '<span class="lb" style="grid-column:1/4;color:var(--muted)">No nationality recorded yet at this date.</span>';
-  $('natNote').textContent = 'Nationality recorded for ' + known + ' of ' + all + ' reports shown.';
+  $('natNote').textContent = tr('Nationality recorded for {k} of {n} reports shown.', {k:known, n:all});
 }
 
 // --- Timeline chart ------------------------------------------------------
@@ -611,11 +617,12 @@ $('view').onchange = function(){ map.flyToBounds(VIEWS[this.value], {duration:0.
 $('q').addEventListener('input', function(){
   var q = this.value.trim().toLowerCase(), box = $('hits');
   if(q.length < 2){ box.hidden = true; return; }
-  var hits = items.filter(function(it){ return (it.r.t + ' ' + it.r.loc + ' ' + it.r.desc + ' ' + it.r.cats.join(' ') + ' ' + it.r.nat).toLowerCase().indexOf(q) >= 0; });
+  var hits = items.filter(function(it){ var r = it.r, en = r.t + ' ' + r.loc + ' ' + r.desc + ' ' + r.cats.join(' ') + ' ' + r.nat;
+    return (LANG === 'en' ? en : en + ' ' + tr(r.t) + ' ' + tr(r.loc) + ' ' + tr(r.desc) + ' ' + r.cats.map(function(c){ return tr(c); }).join(' ') + ' ' + tr(r.nat)).toLowerCase().indexOf(q) >= 0; });
   box.hidden = false;
   box.innerHTML = hits.length ? hits.slice(0, 40).map(function(it, k){
-    return '<button data-n="' + items.indexOf(it) + '">' + esc(it.r.t) + '<br><small>' + esc(dateStr(it.r)) + ' &middot; ' + esc(it.r.c) + '</small></button>';
-  }).join('') + (hits.length > 40 ? '<button disabled><small>' + (hits.length - 40) + ' more; narrow the search</small></button>' : '')
+    return '<button data-n="' + items.indexOf(it) + '">' + esc(tr(it.r.t)) + '<br><small>' + esc(dateStr(it.r)) + ' &middot; ' + esc(tr(it.r.c)) + '</small></button>';
+  }).join('') + (hits.length > 40 ? '<button disabled><small>' + tr('{n} more; narrow the search', {n:hits.length - 40}) + '</small></button>' : '')
     : '<button disabled><small>No reports match.</small></button>';
 });
 $('hits').addEventListener('click', function(e){
@@ -724,6 +731,8 @@ drawChart();
 setMonth(START.y * 12 + START.m - 1 - M0, false);
 fromHash();
 
+if(LANG === 'ar'){ $('langBtn').textContent = 'English'; $('langBtn').lang = 'en'; }
+$('langBtn').onclick = function(){ setLang(LANG === 'ar' ? 'en' : 'ar'); };
 // For the tour (tour-steps.js): set the scene each step explains.
 window.APP = {month:function(y, m){ stop(); setMonth(y * 12 + m - 1 - M0, false); },
   report:function(id){ openReport(id); },
